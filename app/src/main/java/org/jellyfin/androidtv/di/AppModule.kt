@@ -30,7 +30,6 @@ import org.jellyfin.androidtv.data.service.BackgroundService
 import org.jellyfin.androidtv.integration.dream.DreamViewModel
 import org.jellyfin.androidtv.ui.InteractionTrackerViewModel
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
-import org.jellyfin.androidtv.ui.main.screen.HomeScreenViewModel
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.navigation.NavigationRepositoryImpl
@@ -75,6 +74,7 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import org.jellyfin.androidtv.ui.main.NavigationViewModel as MainNavigationViewModel
 import org.jellyfin.sdk.Jellyfin as JellyfinSdk
 
 val defaultDeviceInfo = named("defaultDeviceInfo")
@@ -173,7 +173,7 @@ val appModule = module {
 	viewModel { SettingsLibrariesScreenViewModel(get()) }
 	viewModel { NavigationViewModel(get(), get()) }
 	viewModel { LibrariesScreenViewModel(get(), get()) }
-	viewModel { HomeScreenViewModel(get()) }
+	viewModel { MainNavigationViewModel(get(), get()) }
 
 	single { BackgroundService(get(), get(), get(), get(), get()) }
 
