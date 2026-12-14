@@ -1,7 +1,6 @@
 package org.jellyfin.androidtv.ui.main.composable
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -16,9 +15,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,9 +46,10 @@ fun Navigation(initialFocus: Boolean = false) {
 	val settingsViewModel = koinActivityViewModel<SettingsViewModel>()
 	val context = LocalContext.current
 
-	Image(
-		painter = painterResource(R.drawable.ic_jellyfin),
+	Icon(
+		imageVector = ImageVector.vectorResource(R.drawable.ic_jellyfin),
 		contentDescription = null,
+		tint = Color.Unspecified,
 		modifier = Modifier
 			.size(64.dp)
 			.padding(8.dp)
