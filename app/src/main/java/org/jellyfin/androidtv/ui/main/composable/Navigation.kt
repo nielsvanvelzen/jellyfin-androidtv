@@ -34,13 +34,13 @@ import org.jellyfin.androidtv.ui.navigation.LocalRouter
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
 import org.jellyfin.androidtv.ui.settings.compat.SettingsViewModel
 import org.jellyfin.sdk.model.api.CollectionType
-import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.viewmodel.koinActivityViewModel
 
 @Composable
 fun Navigation(initialFocus: Boolean = false) {
-	val viewModel = koinViewModel<NavigationViewModel>()
-	val userViews by viewModel.userViews.collectAsStateWithLifecycle()
+	val viewModel = koinActivityViewModel<NavigationViewModel>()
+	val loadedUserViews by viewModel.userViews.collectAsStateWithLifecycle()
+	val userViews = loadedUserViews.orEmpty()
 	val router = LocalRouter.current
 	val settingsViewModel = koinActivityViewModel<SettingsViewModel>()
 	val context = LocalContext.current
@@ -91,7 +91,7 @@ fun Navigation(initialFocus: Boolean = false) {
 			Text(text = stringResource(R.string.lbl_home), softWrap = false, overflow = TextOverflow.Ellipsis)
 		}
 
-		userViews.forEach { userView ->
+		userViews.take(5).forEach { userView ->
 			Button(
 				onClick = { ItemLauncherHelper.launchUserView(context, userView) },
 				colors = ButtonDefaults.colors(containerColor = Color.Transparent),
@@ -110,6 +110,20 @@ fun Navigation(initialFocus: Boolean = false) {
 					overflow = TextOverflow.Ellipsis,
 				)
 			}
+		}
+
+		Button(
+			onClick = {
+				if (router.backStack.lastOrNull()?.route != Routes.LIBRARIES) router.push(Routes.LIBRARIES)
+			},
+			colors = ButtonDefaults.colors(containerColor = Color.Transparent),
+			modifier = Modifier
+				.fillMaxWidth()
+				.focusKey("more"),
+		) {
+			Icon(painterResource(R.drawable.ic_more), contentDescription = null)
+			Spacer(Modifier.width(8.dp))
+			Text(text = stringResource(R.string.lbl_more), softWrap = false, overflow = TextOverflow.Ellipsis)
 		}
 
 		Spacer(Modifier.weight(1f))

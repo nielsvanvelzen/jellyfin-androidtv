@@ -75,7 +75,7 @@ class HomeScreenViewModel(
 					rowLoader = loader
 					_uiState.value = HomeScreenUiState.Content(
 						rows = home.rows.map(HomeRowUiState::Loading),
-						libraryIds = home.libraries.mapTo(mutableSetOf()) { it.id },
+						libraryIds = home.libraries.map { it.id },
 					)
 					loader.refreshAll()
 					// Keep row refreshes attached to this load until retry, session change, or disposal.

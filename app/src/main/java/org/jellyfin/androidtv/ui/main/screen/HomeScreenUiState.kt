@@ -10,7 +10,7 @@ sealed interface HomeScreenUiState {
 
 	data class Content(
 		val rows: List<HomeRowUiState>,
-		val libraryIds: Set<UUID>,
+		val libraryIds: List<UUID>,
 	) : HomeScreenUiState {
 		val visibleRows: List<HomeRowUiState>
 			get() = rows.filterNot { it is HomeRowUiState.Content && it.items.isEmpty() }
