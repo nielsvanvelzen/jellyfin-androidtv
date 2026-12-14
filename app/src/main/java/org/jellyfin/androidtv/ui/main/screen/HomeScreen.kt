@@ -110,12 +110,7 @@ private fun HomeContent(
 				if (key == "retry") focusManager.restore("retry")
 			}
 
-			is HomeScreenUiState.Content -> {
-				// A missing key is only obsolete after all rows have finished loading.
-				if (!uiState.isLoadingRows && !uiState.hasFocusKey(key)) {
-					focusManager.restore(uiState.fallbackFocusKey(key))
-				}
-			}
+			is HomeScreenUiState.Content -> Unit
 		}
 	}
 	LazyColumn(
@@ -196,28 +191,6 @@ private fun HomeContent(
 		}
 	}
 }
-
-private fun HomeScreenUiState.Content.hasFocusKey(key: String): Boolean =
-	key in navigationFocusKeys || libraryIds.any { key == "navigation.library_$it" } || visibleRows.any { row ->
-		when (row) {
-			is HomeRowUiState.Content -> key == row.key || row.items.any { key == "${row.key}.${it.key}" }
-			is HomeRowUiState.Error -> key == row.key || key == "${row.key}.retry"
-			is HomeRowUiState.Loading -> false
-		}
-	}
-
-private fun HomeScreenUiState.Content.fallbackFocusKey(previousKey: String): String {
-	val rows = visibleRows.filterNot { it is HomeRowUiState.Loading }
-	val row = rows.find { previousKey == it.key || previousKey.startsWith("${it.key}.") }
-		?: rows.firstOrNull()
-		?: return "navigation.home"
-	return when (row) {
-		is HomeRowUiState.Content -> "${row.key}.${row.items.first().key}"
-		else -> "${row.key}.retry"
-	}
-}
-
-private val navigationFocusKeys = setOf("navigation.home", "navigation.search", "navigation.settings")
 
 @Composable
 private fun homeRowTitle(row: HomeRow): String = stringResource(row.title.resourceId, *row.title.arguments.toTypedArray())

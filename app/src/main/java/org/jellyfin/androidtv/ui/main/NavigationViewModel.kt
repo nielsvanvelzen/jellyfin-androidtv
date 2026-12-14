@@ -27,8 +27,8 @@ class NavigationViewModel(
 		else userViewsRepository.views
 			.map { it.toList() }
 			.catch {
-				Timber.e(it, "Unable to load navigation libraries")
+				Timber.e(it, "Unable to load libraries")
 				emit(emptyList())
 			}
-	}.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+	}.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 }
