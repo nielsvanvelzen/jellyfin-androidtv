@@ -174,7 +174,7 @@ fun Navigation(initialFocus: Boolean = false) {
 			Text(text = stringResource(R.string.lbl_home), softWrap = false, overflow = TextOverflow.Ellipsis)
 		}
 
-		userViews.take(5).forEach { userView ->
+		userViews.take(6).forEach { userView ->
 			NavigationButton(
 				onClick = { ItemLauncherHelper.launchUserView(context, userView) },
 				prefix = {
