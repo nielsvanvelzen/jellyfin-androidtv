@@ -34,7 +34,7 @@ fun NavigationLayout(
 	val collapsedWidth = 64.dp
 	val expandedWidth = 200.dp
 
-	val (navigationRequester, contentRequester) = remember { FocusRequester.createRefs() }
+	val [navigationRequester, contentRequester] = remember { FocusRequester.createRefs() }
 	var navigationFocused by remember { mutableStateOf(false) }
 	val navigationWidth by animateDpAsState(
 		targetValue = if (navigationFocused) expandedWidth else collapsedWidth,
