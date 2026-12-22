@@ -31,8 +31,8 @@ fun NavigationLayout(
 	modifier: Modifier = Modifier,
 	content: @Composable BoxScope.() -> Unit,
 ) {
-	val collapsedWidth = 64.dp
-	val expandedWidth = 200.dp
+	val collapsedWidth = 60.dp
+	val expandedWidth = 230.dp
 
 	val [navigationRequester, contentRequester] = remember { FocusRequester.createRefs() }
 	var navigationFocused by remember { mutableStateOf(false) }
