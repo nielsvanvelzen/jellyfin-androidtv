@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -25,7 +23,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,9 +60,13 @@ private fun NavigationButton(
 	dense: Boolean = false,
 	content: @Composable () -> Unit,
 ) {
-	val padding = when {
-		dense -> PaddingValues(4.dp) + PaddingValues(end = 4.dp)
+	val buttonPadding = when {
+		dense -> PaddingValues(4.dp)
 		else -> PaddingValues(8.dp)
+	}
+	val contentPadding = when {
+		dense -> PaddingValues(end = 8.dp)
+		else -> PaddingValues(end = 4.dp)
 	}
 	val prefixSize = when {
 		dense -> 28.dp
@@ -78,7 +79,7 @@ private fun NavigationButton(
 			containerColor = Color.Transparent,
 		),
 		shape = JellyfinTheme.shapes.medium,
-		contentPadding = padding,
+		contentPadding = buttonPadding,
 		modifier = Modifier
 			.fillMaxWidth()
 			.then(modifier)
@@ -89,11 +90,19 @@ private fun NavigationButton(
 		) {
 			prefix()
 		}
+
 		Spacer(
 			modifier = Modifier
-			.width(padding.calculateStartPadding(LocalLayoutDirection.current))
+				.width(8.dp)
 		)
-		content()
+
+		Box(
+			modifier = Modifier
+				.padding(contentPadding)
+				.fillMaxWidth()
+		) {
+			content()
+		}
 	}
 }
 
