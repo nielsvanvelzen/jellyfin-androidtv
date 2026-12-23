@@ -1,14 +1,14 @@
-package org.jellyfin.androidtv.ui.main.screen
+package org.jellyfin.androidtv.ui.v2.screen
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import org.jellyfin.androidtv.ui.base.Text
 import org.jellyfin.androidtv.ui.base.button.Button
-import org.jellyfin.androidtv.ui.main.Routes
-import org.jellyfin.androidtv.ui.main.composable.Navigation
-import org.jellyfin.androidtv.ui.main.composable.NavigationLayout
 import org.jellyfin.androidtv.ui.navigation.LocalRouter
+import org.jellyfin.androidtv.ui.v2.Routes
+import org.jellyfin.androidtv.ui.v2.composable.Navigation
+import org.jellyfin.androidtv.ui.v2.composable.NavigationLayout
 
 @Composable
 fun SearchScreen() {

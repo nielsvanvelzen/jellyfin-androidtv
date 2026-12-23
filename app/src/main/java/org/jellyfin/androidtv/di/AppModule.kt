@@ -38,7 +38,6 @@ import org.jellyfin.androidtv.data.service.BackgroundService
 import org.jellyfin.androidtv.integration.dream.DreamViewModel
 import org.jellyfin.androidtv.ui.InteractionTrackerViewModel
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
-import org.jellyfin.androidtv.ui.main.screen.HomeScreenViewModel
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.navigation.NavigationRepositoryImpl
@@ -64,7 +63,7 @@ import org.jellyfin.androidtv.ui.startup.ServerAddViewModel
 import org.jellyfin.androidtv.ui.startup.StartupViewModel
 import org.jellyfin.androidtv.ui.startup.UserLoginViewModel
 import org.jellyfin.androidtv.ui.v2.NavigationViewModel
-import org.jellyfin.androidtv.ui.main.NavigationViewModel as MainNavigationViewModel
+import org.jellyfin.androidtv.ui.v2.screen.HomeScreenViewModel
 import org.jellyfin.androidtv.util.AndroidVersion
 import org.jellyfin.androidtv.util.KeyProcessor
 import org.jellyfin.androidtv.util.MarkdownRenderer
@@ -188,7 +187,6 @@ val appModule = module {
 	viewModel { SettingsLibrariesScreenViewModel(get()) }
 	viewModel { HomeScreenViewModel(get(), get(), get()) }
 	viewModel { NavigationViewModel(get(), get()) }
-	viewModel { MainNavigationViewModel(get(), get()) }
 
 	single { BackgroundService(get(), get(), get(), get(), get()) }
 

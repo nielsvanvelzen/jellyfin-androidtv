@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,6 +28,7 @@ import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.ui.base.Icon
 import org.jellyfin.androidtv.ui.base.ProfilePicture
 import org.jellyfin.androidtv.ui.base.Text
+import org.jellyfin.androidtv.ui.itemhandling.ItemLauncherHelper
 import org.jellyfin.androidtv.ui.navigation.ActivityDestinations
 import org.jellyfin.androidtv.ui.navigation.LocalRouter
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
@@ -38,23 +40,22 @@ import org.jellyfin.androidtv.ui.v2.extension.icon
 import org.jellyfin.androidtv.util.apiclient.getUrl
 import org.jellyfin.androidtv.util.apiclient.primaryImage
 import org.jellyfin.sdk.api.client.ApiClient
-import org.jellyfin.sdk.model.api.CollectionType
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinActivityViewModel
 
 @Composable
-fun Navigation() {
+fun Navigation(initialFocus: Boolean = false) {
+	val viewModel = koinActivityViewModel<NavigationViewModel>()
+	val loadedUserViews by viewModel.userViews.collectAsStateWithLifecycle()
+	val userViews = loadedUserViews.orEmpty()
+	val router = LocalRouter.current
+	val settingsViewModel = koinActivityViewModel<SettingsViewModel>()
+	val activity = LocalActivity.current
+	val context = LocalContext.current
 	val sessionRepository = koinInject<SessionRepository>()
 	val mediaManager = koinInject<MediaManager>()
 	val userRepository = koinInject<UserRepository>()
 	val api = koinInject<ApiClient>()
-	val viewModel = koinActivityViewModel<NavigationViewModel>()
-	val settingsViewModel = koinActivityViewModel<SettingsViewModel>()
-	val router = LocalRouter.current
-	val activity = LocalActivity.current
-	val loadedUserViews by viewModel.userViews.collectAsStateWithLifecycle()
-	val currentUser by userRepository.currentUser.collectAsStateWithLifecycle()
-	val userViews = loadedUserViews.orEmpty()
 	val homeFocusRequester = remember { FocusRequester() }
 
 	Column(
@@ -66,8 +67,8 @@ fun Navigation() {
 			.focusRestorer(homeFocusRequester)
 			.verticalScroll(rememberScrollState())
 	) {
-		// Top
 
+		val currentUser by userRepository.currentUser.collectAsStateWithLifecycle()
 		NavigationButton(
 			onClick = {
 				if (activity != null && !activity.isFinishing) {
@@ -94,10 +95,8 @@ fun Navigation() {
 
 		Spacer(Modifier.weight(1f))
 
-		// Center (user views)
-
 		NavigationButton(
-			onClick = {},
+			onClick = { router.push(Routes.SEARCH) },
 			prefix = {
 				Icon(
 					painter = painterResource(R.drawable.ic_search),
@@ -117,21 +116,21 @@ fun Navigation() {
 					contentDescription = stringResource(R.string.lbl_home),
 				)
 			},
-			modifier = Modifier.focusKey("home", focusRequester = homeFocusRequester),
+			modifier = Modifier.focusKey("home", focusRequester = homeFocusRequester, initialFocus = initialFocus),
 		) {
 			Text(text = stringResource(R.string.lbl_home), softWrap = false, overflow = TextOverflow.Ellipsis)
 		}
 
 		userViews.take(6).forEach { userView ->
 			NavigationButton(
-				onClick = {},
+				onClick = { ItemLauncherHelper.launchUserView(context, userView) },
 				prefix = {
 					Icon(
-						painter = painterResource((userView.collectionType ?: CollectionType.UNKNOWN).icon),
+						painter = painterResource(userView.collectionType.icon),
 						contentDescription = userView.name,
 					)
 				},
-				modifier = Modifier.focusKey("userView_${userView.id}"),
+				modifier = Modifier.focusKey("library_${userView.id}"),
 			) {
 				Text(
 					text = userView.name.orEmpty(),
@@ -142,7 +141,9 @@ fun Navigation() {
 		}
 
 		NavigationButton(
-			onClick = {},
+			onClick = {
+				if (router.backStack.lastOrNull()?.route != Routes.LIBRARIES) router.push(Routes.LIBRARIES)
+			},
 			prefix = {
 				Icon(painterResource(R.drawable.ic_more), contentDescription = null)
 			},
@@ -152,8 +153,6 @@ fun Navigation() {
 		}
 
 		Spacer(Modifier.weight(1f))
-
-		// Bottom (settings)
 
 		NavigationButton(
 			onClick = { settingsViewModel.show() },

@@ -1,4 +1,4 @@
-package org.jellyfin.androidtv.ui.main.composable
+package org.jellyfin.androidtv.ui.v2.composable
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope

@@ -1,4 +1,4 @@
-package org.jellyfin.androidtv.ui.main.screen
+package org.jellyfin.androidtv.ui.v2.screen
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -41,11 +41,11 @@ import org.jellyfin.androidtv.ui.base.Text
 import org.jellyfin.androidtv.ui.base.button.ButtonBase
 import org.jellyfin.androidtv.ui.itemhandling.BaseItemDtoBaseRowItem
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncherHelper
-import org.jellyfin.androidtv.ui.main.NavigationViewModel
-import org.jellyfin.androidtv.ui.main.composable.Navigation
-import org.jellyfin.androidtv.ui.main.composable.NavigationLayout
-import org.jellyfin.androidtv.ui.main.composable.libraryIcon
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
+import org.jellyfin.androidtv.ui.v2.NavigationViewModel
+import org.jellyfin.androidtv.ui.v2.composable.Navigation
+import org.jellyfin.androidtv.ui.v2.composable.NavigationLayout
+import org.jellyfin.androidtv.ui.v2.extension.icon
 import org.jellyfin.androidtv.util.apiclient.getUrl
 import org.jellyfin.androidtv.util.apiclient.itemBackdropImages
 import org.jellyfin.sdk.api.client.ApiClient
@@ -120,7 +120,7 @@ fun LibrariesScreen() {
 							verticalArrangement = Arrangement.spacedBy(4.dp),
 						) {
 							Icon(
-								painter = painterResource(library.collectionType.libraryIcon),
+								painter = painterResource(library.collectionType.icon),
 								contentDescription = null,
 								modifier = Modifier.size(32.dp),
 							)

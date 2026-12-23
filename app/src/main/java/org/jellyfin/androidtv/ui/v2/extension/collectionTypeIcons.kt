@@ -4,7 +4,7 @@ import androidx.annotation.DrawableRes
 import org.jellyfin.androidtv.R
 import org.jellyfin.sdk.model.api.CollectionType
 
-val CollectionType.icon: Int
+val CollectionType?.icon: Int
 	@DrawableRes get() = when (this) {
 		CollectionType.MOVIES -> R.drawable.ic_movie
 		CollectionType.MUSIC -> R.drawable.ic_music_note
@@ -18,6 +18,7 @@ val CollectionType.icon: Int
 		CollectionType.BOXSETS -> R.drawable.ic_video_library
 		CollectionType.PLAYLISTS -> R.drawable.ic_queue
 
+		null,
 		CollectionType.UNKNOWN -> R.drawable.ic_help
 
 		else -> R.drawable.ic_folder
