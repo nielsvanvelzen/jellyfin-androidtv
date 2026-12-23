@@ -24,7 +24,6 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -40,26 +39,22 @@ import org.jellyfin.androidtv.ui.base.JellyfinTheme
 import org.jellyfin.androidtv.ui.base.Text
 import org.jellyfin.androidtv.ui.base.button.ButtonBase
 import org.jellyfin.androidtv.ui.itemhandling.BaseItemDtoBaseRowItem
-import org.jellyfin.androidtv.ui.itemhandling.ItemLauncherHelper
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
-import org.jellyfin.androidtv.ui.v2.NavigationViewModel
 import org.jellyfin.androidtv.ui.v2.composable.Navigation
 import org.jellyfin.androidtv.ui.v2.composable.NavigationLayout
 import org.jellyfin.androidtv.ui.v2.extension.icon
 import org.jellyfin.androidtv.util.apiclient.getUrl
 import org.jellyfin.androidtv.util.apiclient.itemBackdropImages
 import org.jellyfin.sdk.api.client.ApiClient
+import org.jellyfin.sdk.model.api.BaseItemDto
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
-import org.koin.compose.viewmodel.koinActivityViewModel
 
 @Composable
 fun LibrariesScreen() {
-	val viewModel = koinActivityViewModel<NavigationViewModel>()
+	val viewModel = koinViewModel<LibrariesScreenViewModel>()
 	val userViews by viewModel.userViews.collectAsStateWithLifecycle()
-	val libraries = userViews.orEmpty()
 	val isEmpty = userViews?.isEmpty() == true
-	val context = LocalContext.current
-	val api = koinInject<ApiClient>()
 
 	NavigationLayout(
 		navigation = { Navigation(initialFocus = isEmpty) },
@@ -80,59 +75,73 @@ fun LibrariesScreen() {
 					style = JellyfinTheme.typography.listHeadline,
 				)
 			}
-			if (libraries.isEmpty()) {
-				item(key = "status", span = { GridItemSpan(maxLineSpan) }) {
-					Text(stringResource(if (isEmpty) R.string.lbl_no_items else R.string.loading))
+			if (isEmpty) {
+				item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+					Text(stringResource(R.string.lbl_no_items))
 				}
 			}
-			itemsIndexed(libraries, key = { _, library -> library.id.toString() }) { index, library ->
-				val imageUrl = remember(library, api) {
-					val image = BaseItemDtoBaseRowItem(library).getImage(ImageType.THUMB)
-						?: library.itemBackdropImages.firstOrNull()
-					image?.getUrl(api, maxWidth = 600)
-				}
-				val artwork = rememberAsyncImagePainter(imageUrl, contentScale = ContentScale.Crop)
-				val artworkState by artwork.state.collectAsStateWithLifecycle()
-				val shape = JellyfinTheme.shapes.medium
-				var focused by remember { mutableStateOf(false) }
-				ButtonBase(
-					onClick = { ItemLauncherHelper.launchUserView(context, library) },
-					shape = shape,
-					modifier = Modifier
-						.aspectRatio(16f / 9f)
-						.focusKey("library_${library.id}", initialFocus = index == 0)
-						.onFocusChanged { focused = it.isFocused }
-						.border(2.dp, if (focused) JellyfinTheme.colorScheme.onBackground else Color.Transparent, shape),
-				) {
-					if (artworkState is AsyncImagePainter.State.Success) {
-						Image(
-							painter = artwork,
-							contentDescription = library.name,
-							contentScale = ContentScale.Crop,
-							modifier = Modifier.fillMaxSize(),
-						)
-					} else {
-						Column(
-							modifier = Modifier
-								.align(Alignment.Center)
-								.padding(horizontal = 8.dp),
-							horizontalAlignment = Alignment.CenterHorizontally,
-							verticalArrangement = Arrangement.spacedBy(4.dp),
-						) {
-							Icon(
-								painter = painterResource(library.collectionType.icon),
-								contentDescription = null,
-								modifier = Modifier.size(32.dp),
-							)
-							Text(
-								text = library.name.orEmpty(),
-								textAlign = TextAlign.Center,
-								maxLines = 2,
-								overflow = TextOverflow.Ellipsis,
-							)
-						}
-					}
-				}
+			itemsIndexed(userViews.orEmpty(), key = { _, userView -> userView.id.toString() }) { index, userView ->
+				UserViewCard(
+					userView = userView,
+					onClick = { viewModel.openLibrary(userView) },
+					modifier = Modifier.focusKey("library_${userView.id}", initialFocus = index == 0),
+				)
+			}
+		}
+	}
+}
+
+@Composable
+private fun UserViewCard(
+	userView: BaseItemDto,
+	onClick: () -> Unit,
+	modifier: Modifier = Modifier,
+) {
+	val api = koinInject<ApiClient>()
+	val imageUrl = remember(userView, api) {
+		val image = BaseItemDtoBaseRowItem(userView).getImage(ImageType.THUMB)
+			?: userView.itemBackdropImages.firstOrNull()
+		image?.getUrl(api, maxWidth = 600)
+	}
+	val artwork = rememberAsyncImagePainter(imageUrl, contentScale = ContentScale.Crop)
+	val artworkState by artwork.state.collectAsStateWithLifecycle()
+	val shape = JellyfinTheme.shapes.medium
+	var focused by remember { mutableStateOf(false) }
+
+	ButtonBase(
+		onClick = onClick,
+		shape = shape,
+		modifier = modifier
+			.aspectRatio(16f / 9f)
+			.onFocusChanged { focused = it.isFocused }
+			.border(2.dp, if (focused) JellyfinTheme.colorScheme.onBackground else Color.Transparent, shape),
+	) {
+		if (artworkState is AsyncImagePainter.State.Success) {
+			Image(
+				painter = artwork,
+				contentDescription = userView.name,
+				contentScale = ContentScale.Crop,
+				modifier = Modifier.fillMaxSize(),
+			)
+		} else {
+			Column(
+				modifier = Modifier
+					.align(Alignment.Center)
+					.padding(horizontal = 8.dp),
+				horizontalAlignment = Alignment.CenterHorizontally,
+				verticalArrangement = Arrangement.spacedBy(4.dp),
+			) {
+				Icon(
+					painter = painterResource(userView.collectionType.icon),
+					contentDescription = null,
+					modifier = Modifier.size(32.dp),
+				)
+				Text(
+					text = userView.name.orEmpty(),
+					textAlign = TextAlign.Center,
+					maxLines = 2,
+					overflow = TextOverflow.Ellipsis,
+				)
 			}
 		}
 	}
