@@ -1,4 +1,4 @@
-package org.jellyfin.androidtv.ui.main.screen
+package org.jellyfin.androidtv.ui.v2.screen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

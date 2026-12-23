@@ -1,4 +1,4 @@
-package org.jellyfin.androidtv.ui.main.screen
+package org.jellyfin.androidtv.ui.v2.screen
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -57,11 +57,11 @@ import org.jellyfin.androidtv.ui.composable.item.ItemCard
 import org.jellyfin.androidtv.ui.composable.item.ItemCardBaseItemOverlay
 import org.jellyfin.androidtv.ui.itemhandling.BaseItemDtoBaseRowItem
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
-import org.jellyfin.androidtv.ui.main.composable.libraryIcon
 import org.jellyfin.androidtv.ui.navigation.Destinations
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
+import org.jellyfin.androidtv.ui.v2.extension.icon
 import org.jellyfin.androidtv.util.apiclient.getUrl
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.model.api.BaseItemKind
@@ -154,7 +154,7 @@ internal fun HomeMediaRow(
 					}
 					if (row.presentation.buttons) {
 						Button(onClick = onClick, modifier = itemModifier) {
-							Icon(painterResource(entry.item.collectionType.libraryIcon), contentDescription = null)
+							Icon(painterResource(entry.item.collectionType.icon), contentDescription = null)
 							Spacer(Modifier.width(8.dp))
 							Text(entry.item.name.orEmpty())
 						}
@@ -229,7 +229,7 @@ private fun HomeMediaCard(
 					.padding(2.dp),
 				image = {
 					Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-						Icon(painterResource(baseItem.collectionType.libraryIcon), null, modifier = Modifier.size(40.dp))
+						Icon(painterResource(baseItem.collectionType.icon), null, modifier = Modifier.size(40.dp))
 						AsyncImage(
 							model = imageUrl,
 							contentDescription = null,

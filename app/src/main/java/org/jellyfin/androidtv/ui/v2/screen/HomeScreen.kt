@@ -1,4 +1,4 @@
-package org.jellyfin.androidtv.ui.main.screen
+package org.jellyfin.androidtv.ui.v2.screen
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.focusGroup
@@ -36,11 +36,11 @@ import org.jellyfin.androidtv.ui.background.AppBackground
 import org.jellyfin.androidtv.ui.base.JellyfinTheme
 import org.jellyfin.androidtv.ui.base.Text
 import org.jellyfin.androidtv.ui.base.button.Button
-import org.jellyfin.androidtv.ui.main.composable.Navigation
-import org.jellyfin.androidtv.ui.main.composable.NavigationLayout
 import org.jellyfin.androidtv.ui.navigation.focus.LocalFocusPersistManager
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
 import org.jellyfin.androidtv.ui.shared.toolbar.ToolbarClock
+import org.jellyfin.androidtv.ui.v2.composable.Navigation
+import org.jellyfin.androidtv.ui.v2.composable.NavigationLayout
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 

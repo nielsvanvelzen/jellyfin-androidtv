@@ -1,4 +1,4 @@
-package org.jellyfin.androidtv.ui.main.screen
+package org.jellyfin.androidtv.ui.v2.screen
 
 import org.jellyfin.androidtv.data.model.home.HomeRow
 import org.jellyfin.androidtv.data.model.home.HomeRowItem
