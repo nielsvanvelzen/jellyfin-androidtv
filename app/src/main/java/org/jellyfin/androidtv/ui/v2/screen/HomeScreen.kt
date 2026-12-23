@@ -152,6 +152,7 @@ private fun HomeContent(
 					Column(
 						modifier = Modifier
 							.focusKey(row.key)
+							.focusRestorer()
 							.focusGroup(),
 						verticalArrangement = Arrangement.spacedBy(8.dp),
 					) {
