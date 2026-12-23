@@ -10,15 +10,20 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import org.jellyfin.androidtv.auth.repository.SessionRepository
 import org.jellyfin.androidtv.auth.repository.SessionRepositoryState
 import org.jellyfin.androidtv.data.repository.UserViewsRepository
+import org.jellyfin.androidtv.ui.itemhandling.ItemLauncherHelper
+import org.jellyfin.androidtv.ui.navigation.NavigationRepository
+import org.jellyfin.sdk.model.api.BaseItemDto
 import timber.log.Timber
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class LibrariesScreenViewModel(
 	userViewsRepository: UserViewsRepository,
 	sessionRepository: SessionRepository,
+	private val navigationRepository: NavigationRepository,
 ) : ViewModel() {
 	val userViews = combine(sessionRepository.currentSession, sessionRepository.state) { session, state ->
 		session.takeIf { state == SessionRepositoryState.READY }
@@ -28,4 +33,10 @@ class LibrariesScreenViewModel(
 			.map { it.toList() }
 			.catch { Timber.e(it, "Unable to load libraries") }
 	}.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), null)
+
+	fun openLibrary(userView: BaseItemDto) {
+		viewModelScope.launch {
+			navigationRepository.navigate(ItemLauncherHelper.getUserViewDestination(userView))
+		}
+	}
 }

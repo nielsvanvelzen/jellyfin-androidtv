@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -46,7 +46,6 @@ import org.jellyfin.androidtv.util.apiclient.getUrl
 import org.jellyfin.androidtv.util.apiclient.itemBackdropImages
 import org.jellyfin.sdk.api.client.ApiClient
 import org.jellyfin.sdk.model.api.BaseItemDto
-import org.jellyfin.sdk.model.api.CollectionType
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 
@@ -55,15 +54,18 @@ fun LibrariesScreen() {
 	val viewModel = koinViewModel<LibrariesScreenViewModel>()
 	val userViews by viewModel.userViews.collectAsStateWithLifecycle()
 
-	NavigationLayout(
-		navigation = { Navigation() },
-		content = { LibrariesScreenContent(userViews) },
-	)
+	NavigationLayout(navigation = { Navigation(initialFocus = userViews?.isEmpty() == true) }) {
+		LibrariesScreenContent(
+			userViews = userViews,
+			onOpenLibrary = viewModel::openLibrary,
+		)
+	}
 }
 
 @Composable
 private fun LibrariesScreenContent(
 	userViews: List<BaseItemDto>?,
+	onOpenLibrary: (BaseItemDto) -> Unit,
 ) = LazyVerticalGrid(
 	columns = GridCells.Adaptive(160.dp),
 	modifier = Modifier
@@ -81,14 +83,20 @@ private fun LibrariesScreenContent(
 		)
 	}
 
-	items(
+	if (userViews?.isEmpty() == true) {
+		item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+			Text(stringResource(R.string.lbl_no_items))
+		}
+	}
+
+	itemsIndexed(
 		items = userViews.orEmpty(),
-		key = { userView -> userView.id.toString() }
-	) { userView ->
+		key = { _, userView -> userView.id.toString() },
+	) { index, userView ->
 		UserViewCard(
 			userView = userView,
-			onClick = {},
-			modifier = Modifier.focusKey("library_${userView.id}"),
+			onClick = { onOpenLibrary(userView) },
+			modifier = Modifier.focusKey("library_${userView.id}", initialFocus = index == 0),
 		)
 	}
 }
@@ -104,7 +112,7 @@ private fun UserViewCard(
 		BaseItemDtoBaseRowItem(userView).getImage(ImageType.THUMB)
 			?: userView.itemBackdropImages.firstOrNull()
 	}
-	val imageUrl = remember(image, api) { image?.getUrl(api) }
+	val imageUrl = remember(image, api) { image?.getUrl(api, maxWidth = 600) }
 	val shape = JellyfinTheme.shapes.medium
 
 	ItemCard(
@@ -153,7 +161,7 @@ private fun UserViewCardFallback(
 	verticalArrangement = Arrangement.spacedBy(4.dp),
 ) {
 	Icon(
-		painter = painterResource((userView.collectionType ?: CollectionType.UNKNOWN).icon),
+		painter = painterResource(userView.collectionType.icon),
 		contentDescription = null,
 		modifier = Modifier.size(32.dp),
 		tint = JellyfinTheme.colorScheme.onBackground,

@@ -188,7 +188,7 @@ val appModule = module {
 	viewModel { SettingsLibrariesScreenViewModel(get()) }
 	viewModel { HomeScreenViewModel(get(), get(), get()) }
 	viewModel { NavigationViewModel(get(), get()) }
-	viewModel { LibrariesScreenViewModel(get(), get()) }
+	viewModel { LibrariesScreenViewModel(get(), get(), get()) }
 
 	single { BackgroundService(get(), get(), get(), get(), get()) }
 
