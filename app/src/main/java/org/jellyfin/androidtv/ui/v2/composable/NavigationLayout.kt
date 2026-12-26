@@ -58,10 +58,10 @@ fun NavigationLayout(
 					}
 					.focusRequester(navigationRequester)
 					.focusRestorer()
-					.focusGroup()
 					.focusProperties {
 						end = contentRequester
-					},
+					}
+					.focusGroup(),
 				content = navigation,
 			)
 
@@ -70,10 +70,10 @@ fun NavigationLayout(
 				modifier = Modifier
 					.focusRequester(contentRequester)
 					.focusRestorer()
-					.focusGroup()
 					.focusProperties {
 						start = navigationRequester
-					},
+					}
+					.focusGroup(),
 				content = content,
 			)
 		},
