@@ -38,7 +38,9 @@ import org.jellyfin.androidtv.ui.base.indication.FocusBorderIndication
 import org.jellyfin.androidtv.ui.composable.item.ItemCard
 import org.jellyfin.androidtv.ui.composable.rememberImagePainter
 import org.jellyfin.androidtv.ui.itemhandling.BaseItemDtoBaseRowItem
+import org.jellyfin.androidtv.ui.navigation.LocalRouter
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
+import org.jellyfin.androidtv.ui.v2.Routes
 import org.jellyfin.androidtv.ui.v2.composable.Navigation
 import org.jellyfin.androidtv.ui.v2.composable.NavigationLayout
 import org.jellyfin.androidtv.ui.v2.extension.icon
@@ -52,12 +54,13 @@ import org.koin.compose.koinInject
 @Composable
 fun LibrariesScreen() {
 	val viewModel = koinViewModel<LibrariesScreenViewModel>()
+	val router = LocalRouter.current
 	val userViews by viewModel.userViews.collectAsStateWithLifecycle()
 
 	NavigationLayout(navigation = { Navigation(initialFocus = userViews?.isEmpty() == true) }) {
 		LibrariesScreenContent(
 			userViews = userViews,
-			onOpenLibrary = viewModel::openLibrary,
+			onOpenLibrary = { router.push(Routes.BROWSER, mapOf("parentId" to it.id.toString())) },
 		)
 	}
 }

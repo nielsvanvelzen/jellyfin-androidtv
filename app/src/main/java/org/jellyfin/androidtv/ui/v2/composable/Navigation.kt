@@ -16,7 +16,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -28,7 +27,6 @@ import org.jellyfin.androidtv.auth.repository.UserRepository
 import org.jellyfin.androidtv.ui.base.Icon
 import org.jellyfin.androidtv.ui.base.ProfilePicture
 import org.jellyfin.androidtv.ui.base.Text
-import org.jellyfin.androidtv.ui.itemhandling.ItemLauncherHelper
 import org.jellyfin.androidtv.ui.navigation.ActivityDestinations
 import org.jellyfin.androidtv.ui.navigation.LocalRouter
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
@@ -51,7 +49,6 @@ fun Navigation(initialFocus: Boolean = false) {
 	val router = LocalRouter.current
 	val settingsViewModel = koinActivityViewModel<SettingsViewModel>()
 	val activity = LocalActivity.current
-	val context = LocalContext.current
 	val sessionRepository = koinInject<SessionRepository>()
 	val mediaManager = koinInject<MediaManager>()
 	val userRepository = koinInject<UserRepository>()
@@ -123,7 +120,13 @@ fun Navigation(initialFocus: Boolean = false) {
 
 		userViews.take(6).forEach { userView ->
 			NavigationButton(
-				onClick = { ItemLauncherHelper.launchUserView(context, userView) },
+				onClick = {
+					val current = router.backStack.lastOrNull()
+					val parentId = userView.id.toString()
+					if (current?.route != Routes.BROWSER || current.parameters["parentId"] != parentId) {
+						router.push(Routes.BROWSER, mapOf("parentId" to parentId))
+					}
+				},
 				prefix = {
 					Icon(
 						painter = painterResource(userView.collectionType.icon),

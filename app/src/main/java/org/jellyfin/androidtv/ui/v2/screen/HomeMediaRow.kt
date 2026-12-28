@@ -1,6 +1,7 @@
 package org.jellyfin.androidtv.ui.v2.screen
 
-import androidx.compose.foundation.border
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
@@ -54,14 +54,17 @@ import org.jellyfin.androidtv.ui.base.Text
 import org.jellyfin.androidtv.ui.base.button.Button
 import org.jellyfin.androidtv.ui.base.button.ButtonBase
 import org.jellyfin.androidtv.ui.base.button.ButtonDefaults
+import org.jellyfin.androidtv.ui.base.indication.FocusBorderIndication
 import org.jellyfin.androidtv.ui.composable.item.ItemCard
 import org.jellyfin.androidtv.ui.composable.item.ItemCardBaseItemOverlay
 import org.jellyfin.androidtv.ui.itemhandling.BaseItemDtoBaseRowItem
 import org.jellyfin.androidtv.ui.itemhandling.ItemLauncher
 import org.jellyfin.androidtv.ui.navigation.Destinations
+import org.jellyfin.androidtv.ui.navigation.LocalRouter
 import org.jellyfin.androidtv.ui.navigation.NavigationRepository
 import org.jellyfin.androidtv.ui.navigation.focus.focusKey
 import org.jellyfin.androidtv.ui.presentation.MutableObjectAdapter
+import org.jellyfin.androidtv.ui.v2.Routes
 import org.jellyfin.androidtv.ui.v2.extension.icon
 import org.jellyfin.androidtv.util.apiclient.getUrl
 import org.jellyfin.sdk.api.client.ApiClient
@@ -77,6 +80,7 @@ internal fun HomeMediaRow(
 	initialFocus: Boolean = false,
 ) {
 	val itemLauncher = koinInject<ItemLauncher>()
+	val router = LocalRouter.current
 	val navigation = koinInject<NavigationRepository>()
 	val backgroundService = koinInject<BackgroundService>()
 	val context = LocalContext.current
@@ -150,9 +154,13 @@ internal fun HomeMediaRow(
 				is HomeRowItem.Media -> {
 					val item = media.getValue(entry.key)
 					val onClick = {
-						if (entry.item.type == BaseItemKind.PHOTO) {
-							navigation.navigate(Destinations.photoPlayer(entry.item.id, false, null, null))
-						} else itemLauncher.launch(item, adapter, context)
+						when (entry.item.type) {
+							BaseItemKind.USER_VIEW, BaseItemKind.COLLECTION_FOLDER ->
+								router.push(Routes.BROWSER, mapOf("parentId" to entry.item.id.toString()))
+
+							BaseItemKind.PHOTO -> navigation.navigate(Destinations.photoPlayer(entry.item.id, false, null, null))
+							else -> itemLauncher.launch(item, adapter, context)
+						}
 					}
 					if (row.presentation.buttons) {
 						Button(onClick = onClick, modifier = itemModifier) {
@@ -208,27 +216,30 @@ private fun HomeMediaCard(
 	val height = if (poster) 168.dp else if (square) 144.dp else 112.dp
 	val image = remember(item, poster, square) { item.getImage(if (poster || square) ImageType.POSTER else ImageType.THUMB) }
 	val imageUrl = remember(image, api) { image?.getUrl(api, maxWidth = 600) }
-	var focused by remember { mutableStateOf(false) }
 	val shape = JellyfinTheme.shapes.medium
+	val interactionSource = remember { MutableInteractionSource() }
 	val title = item.getFullName(context).orEmpty()
 	Column(modifier = Modifier.width(width), verticalArrangement = Arrangement.spacedBy(6.dp)) {
 		ButtonBase(
 			onClick = onClick,
 			shape = shape,
+			interactionSource = interactionSource,
 			modifier = modifier
 				.size(width, height)
 				.semantics { contentDescription = title }
-				.border(2.dp, if (focused) JellyfinTheme.colorScheme.onBackground else Color.Transparent, shape)
-				.onFocusChanged {
-					focused = it.isFocused
-					if (it.isFocused) onFocus()
-				},
+				.indication(
+					interactionSource = interactionSource,
+					indication = FocusBorderIndication(
+						width = 2.dp,
+						color = JellyfinTheme.colorScheme.onBackground,
+						shape = shape,
+					),
+				)
+				.onFocusChanged { if (it.isFocused) onFocus() },
 			colors = ButtonDefaults.colors(containerColor = Color.Transparent, focusedContainerColor = Color.Transparent),
 		) {
 			ItemCard(
-				modifier = Modifier
-					.fillMaxSize()
-					.padding(2.dp),
+				modifier = Modifier.fillMaxSize(),
 				image = {
 					Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
 						Icon(painterResource(baseItem.collectionType.icon), null, modifier = Modifier.size(40.dp))
