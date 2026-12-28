@@ -41,13 +41,13 @@ import org.jellyfin.androidtv.ui.navigation.focus.focusKey
 import org.jellyfin.androidtv.ui.shared.toolbar.ToolbarClock
 import org.jellyfin.androidtv.ui.v2.composable.Navigation
 import org.jellyfin.androidtv.ui.v2.composable.NavigationLayout
-import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinActivityViewModel
 
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 fun HomeScreen() {
-	val viewModel = koinViewModel<HomeScreenViewModel>()
+	val viewModel = koinActivityViewModel<HomeScreenViewModel>()
 	val focusRestoration = remember { HomeFocusRestoration() }
 	val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 	val serverRepository = koinInject<ServerRepository>()

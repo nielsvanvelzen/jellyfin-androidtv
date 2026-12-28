@@ -98,8 +98,8 @@ class HomeScreenViewModel(
 			current.copy(rows = current.rows.map { row ->
 				when {
 					row.key != updated.key -> row
-					// Keep existing cards in place while refreshing so focus and scroll do not jump.
-					updated is HomeRowUiState.Loading && row is HomeRowUiState.Content -> row
+					// Keep cached cards visible until a refresh returns new items.
+					row is HomeRowUiState.Content && updated !is HomeRowUiState.Content -> row
 					else -> updated
 				}
 			})
@@ -114,7 +114,9 @@ class HomeScreenViewModel(
 		private val jobs = mutableMapOf<String, Job>()
 
 		fun refreshAll() {
-			home.rows.forEach { refresh(it.key) }
+			home.rows.forEach { row ->
+				if (jobs[row.key]?.isActive != true) refresh(row.key)
+			}
 		}
 
 		fun refresh(key: String) {

@@ -63,6 +63,7 @@ import org.jellyfin.androidtv.ui.startup.ServerAddViewModel
 import org.jellyfin.androidtv.ui.startup.StartupViewModel
 import org.jellyfin.androidtv.ui.startup.UserLoginViewModel
 import org.jellyfin.androidtv.ui.v2.NavigationViewModel
+import org.jellyfin.androidtv.ui.v2.screen.BrowserScreenViewModel
 import org.jellyfin.androidtv.ui.v2.screen.HomeScreenViewModel
 import org.jellyfin.androidtv.ui.v2.screen.LibrariesScreenViewModel
 import org.jellyfin.androidtv.util.AndroidVersion
@@ -187,6 +188,7 @@ val appModule = module {
 	viewModel { SettingsViewModel() }
 	viewModel { SettingsLibrariesScreenViewModel(get()) }
 	viewModel { HomeScreenViewModel(get(), get(), get()) }
+	viewModel { params -> BrowserScreenViewModel(get(), params.get()) }
 	viewModel { NavigationViewModel(get(), get()) }
 	viewModel { LibrariesScreenViewModel(get(), get()) }
 

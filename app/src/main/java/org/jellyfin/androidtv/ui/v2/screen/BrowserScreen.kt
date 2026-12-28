@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -38,6 +37,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import coil3.compose.AsyncImage
 import org.jellyfin.androidtv.R
 import org.jellyfin.androidtv.data.service.BackgroundService
@@ -65,31 +68,48 @@ import org.jellyfin.sdk.model.api.BaseItemKind
 import org.jellyfin.sdk.model.api.CollectionType
 import org.jellyfin.sdk.model.api.ImageType
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinActivityViewModel
+import org.koin.core.parameter.parametersOf
 import java.util.UUID
 
 @Composable
 fun BrowserScreen(parentId: UUID) {
-	val api = koinInject<ApiClient>()
+	val viewModel = koinActivityViewModel<BrowserScreenViewModel>(key = "browser:$parentId") { parametersOf(parentId) }
+	val browser by viewModel.uiState.collectAsStateWithLifecycle()
 	val backgroundService = koinInject<BackgroundService>()
 	val router = LocalRouter.current
-	val browser = remember(api, parentId) { BrowserState(api, parentId) }
+	val lifecycle = LocalLifecycleOwner.current.lifecycle
 	val gridState = rememberLazyGridState()
-	var requestedItemCount by rememberSaveable(parentId) { mutableIntStateOf(BrowserState.PAGE_SIZE) }
+	var requestedItemCount by rememberSaveable(parentId) { mutableIntStateOf(BrowserScreenViewModel.PAGE_SIZE) }
 	var retryCount by remember { mutableIntStateOf(0) }
-	var initialLoadComplete by remember(browser) { mutableStateOf(false) }
 
-	LaunchedEffect(browser, requestedItemCount, retryCount) {
-		browser.loadThrough(requestedItemCount)
-		initialLoadComplete = true
+	LaunchedEffect(viewModel, lifecycle) {
+		// Start a brand-new browse before its enter animation finishes.
+		var initialRequest = if (viewModel.uiState.value.initialLoadComplete) null else requestedItemCount to retryCount
+		initialRequest?.let { viewModel.loadThrough(it.first) }
+
+		lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+			var refresh = initialRequest == null
+			snapshotFlow { requestedItemCount to retryCount }.collect { request ->
+				if (request != initialRequest) viewModel.loadThrough(request.first, refresh)
+				initialRequest = null
+				refresh = false
+			}
+		}
 	}
 
-	LaunchedEffect(browser, gridState) {
+	LaunchedEffect(viewModel, gridState) {
 		snapshotFlow {
 			val lastVisibleIndex = gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1
-			browser.hasMore && !browser.loadFailed && browser.items.size >= requestedItemCount &&
-				lastVisibleIndex >= browser.items.lastIndex - 12
-		}.collect { nearEnd ->
-			if (nearEnd) requestedItemCount += BrowserState.PAGE_SIZE
+			val loadedCount = browser.items.size
+			val nearEnd = lastVisibleIndex >= browser.items.lastIndex - 12
+			if (browser.hasMore && !browser.loadFailed && loadedCount >= requestedItemCount && nearEnd) {
+				loadedCount + BrowserScreenViewModel.PAGE_SIZE
+			} else {
+				maxOf(requestedItemCount, loadedCount)
+			}
+		}.collect { itemCount ->
+			requestedItemCount = itemCount
 		}
 	}
 
@@ -103,8 +123,18 @@ fun BrowserScreen(parentId: UUID) {
 			else -> BrowserArtwork.Landscape
 		}
 	}
+	val items = browser.items
+	val itemKeys = remember(items) {
+		val occurrences = mutableMapOf<String, Int>()
+		items.map { item ->
+			val id = item.playlistItemId ?: item.id.toString()
+			val occurrence = occurrences.getOrDefault(id, 0)
+			occurrences[id] = occurrence + 1
+			"item_${id}_$occurrence"
+		}
+	}
 
-	NavigationLayout(navigation = { Navigation(initialFocus = browser.items.isEmpty() && !browser.hasMore) }) {
+	NavigationLayout(navigation = { Navigation(initialFocus = browser.items.isEmpty() && !browser.hasMore && !browser.loadFailed) }) {
 		Column(Modifier.fillMaxSize()) {
 			browser.parent?.name?.let { title ->
 				Text(
@@ -117,7 +147,7 @@ fun BrowserScreen(parentId: UUID) {
 				)
 			}
 			// Give the grid its restored item range before applying its saved scroll position.
-			if (!initialLoadComplete) {
+			if (!browser.initialLoadComplete) {
 				Text(stringResource(R.string.loading), modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp))
 				return@Column
 			}
@@ -133,8 +163,8 @@ fun BrowserScreen(parentId: UUID) {
 				verticalArrangement = Arrangement.spacedBy(16.dp),
 			) {
 				itemsIndexed(
-					items = browser.items,
-					key = { index, item -> "${item.id}:$index" },
+					items = items,
+					key = { index, _ -> itemKeys[index] },
 				) { index, item ->
 					val onOpen: (() -> Unit)? = if (item.id != parentId && item.isBrowsable) {
 						{ router.push(Routes.BROWSER, mapOf("parentId" to item.id.toString())) }
@@ -145,7 +175,7 @@ fun BrowserScreen(parentId: UUID) {
 						artwork = artwork,
 						onOpen = onOpen,
 						onFocus = { backgroundService.setBackground(item) },
-						modifier = Modifier.focusKey("item_${item.id}_$index", initialFocus = index == 0),
+						modifier = Modifier.focusKey(itemKeys[index], initialFocus = index == 0),
 					)
 				}
 
