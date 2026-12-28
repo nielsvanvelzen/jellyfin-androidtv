@@ -23,6 +23,8 @@ import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.dp
+import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import org.jellyfin.androidtv.ui.navigation.LocalRouterTransitionScope
 import org.jellyfin.design.token.ColorTokens
 
 @Composable
@@ -41,6 +43,13 @@ fun NavigationLayout(
 		label = "navigationWidth",
 	)
 
+	val sidebarModifier = with(LocalRouterTransitionScope.current) {
+		Modifier.sharedElement(
+			sharedContentState = rememberSharedContentState("navigation_sidebar"),
+			animatedVisibilityScope = LocalNavAnimatedContentScope.current,
+		)
+	}
+
 	Layout(
 		modifier = modifier
 			.fillMaxSize()
@@ -49,7 +58,7 @@ fun NavigationLayout(
 		content = {
 			// Navigation
 			Column(
-				modifier = Modifier
+				modifier = sidebarModifier
 					.background(ColorTokens.colorBluegrey950)
 					.fillMaxHeight()
 					.width(navigationWidth)
