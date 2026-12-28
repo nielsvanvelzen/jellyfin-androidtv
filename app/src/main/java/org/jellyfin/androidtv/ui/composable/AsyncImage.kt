@@ -112,7 +112,7 @@ fun rememberImagePainter(
 						punch = 1f,
 					)
 
-					BitmapPainter(requireNotNull(bitmap).asImageBitmap())
+					bitmap?.let { BitmapPainter(it.asImageBitmap()) }
 				}
 			}.value
 		}
